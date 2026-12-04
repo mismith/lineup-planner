@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "site": "mismith-lineup-planner",
+    "public": "public",
+    "ignore": [
+      "**/.*"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

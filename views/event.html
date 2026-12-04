@@ -39,7 +39,7 @@
 					<li ng-repeat="user in users | orderBy:'facebook.displayName'" class="list-group-item">
 						<div class="tablify">
 							<span>
-								<img ng-src="http://graph.facebook.com/{{ user.facebook.id }}/picture?type=square" width="32" height="32" title="{{ user.facebook.displayName }}">
+								<img ng-src="https://graph.facebook.com/{{ user.facebook.id }}/picture?type=square" width="32" height="32" title="{{ user.facebook.displayName }}">
 							</span>
 							<span ng-bind="user.facebook.displayName"></span>
 							<span>
@@ -89,7 +89,7 @@
 						<ul class="list-unstyled">
 							<li ng-repeat="vote in band.votes | filterVotesByGroup:group">
 								<div class="btn btn-xs" ng-class="{'btn-danger': vote.vote == -1, 'btn-warning': vote.vote == 1, 'btn-success': vote.vote == 2}">
-									<img ng-src="http://graph.facebook.com/{{ vote.$user.facebook.id }}/picture?type=square" width="24" height="24" title="{{ vote.$user.facebook.displayName }}" style="margin-left: -4px; margin-right: -4px;">
+									<img ng-src="https://graph.facebook.com/{{ vote.$user.facebook.id }}/picture?type=square" width="24" height="24" title="{{ vote.$user.facebook.displayName }}" style="margin-left: -4px; margin-right: -4px;">
 								</div>
 							</li>
 						</ul>

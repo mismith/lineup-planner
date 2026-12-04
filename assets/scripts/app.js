@@ -52,12 +52,13 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 			});
 		};
 		$rootScope.$me = {};
-		$rootScope.$unauth = Auth.$unauth;
-		Auth.$onAuth(function(authData){
+		$rootScope.$unauth = Auth.$signOut;
+		Auth.$onAuthStateChanged(function(authData){
 			if(authData){
 				// logging in
 				$rootScope.$me = $firebaseHelper.object('users/' + authData.uid); // fetch existing user profile
-				$rootScope.$me.$ref().update(authData); // update it w/ any changes since last login
+				var facebook = authData.providerData.filter(function(provider){ return provider.providerId === 'facebook.com'; })[0];
+				$rootScope.$me.$ref().update({uid: authData.uid, provider: 'facebook', 'facebook/id': facebook ? facebook.uid : '', 'facebook/displayName': authData.displayName || ''}); // update it w/ any changes since last login
 				refreshAuthState();
 			}else{
 				// page loaded or refreshed while not logged in, or logging out
@@ -66,8 +67,8 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 		});
 		$rootScope.$authThen = function(callback){
 			if ( ! $rootScope.$me.uid){
-				Auth['$authWithOAuth' + (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ? 'Redirect' : 'Popup')]('facebook').then(function(authData){
-					if(angular.isFunction(callback)) callback(authData.uid);
+				Auth['$signInWith' + (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ? 'Redirect' : 'Popup')](new firebase.auth.FacebookAuthProvider()).then(function(result){
+					if(angular.isFunction(callback)) callback(result.user.uid);
 				}, function(error){
 					console.error(error);
 				});
@@ -291,7 +292,7 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 							if( ! $group){
 								// create a new group
 								$firebaseHelper.array('groups', $state.params.event).$add().then(function(groupRef){
-									var group_id = groupRef.key();
+									var group_id = groupRef.key;
 									$group = $firebaseHelper.object('groups', $state.params.event, group_id);
 									
 									link();
