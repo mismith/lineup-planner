@@ -58,7 +58,11 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 				// logging in
 				$rootScope.$me = $firebaseHelper.object('users/' + authData.uid); // fetch existing user profile
 				var facebook = authData.providerData.filter(function(provider){ return provider.providerId === 'facebook.com'; })[0];
-				$rootScope.$me.$ref().update({uid: authData.uid, provider: 'facebook', 'facebook/id': facebook ? facebook.uid : '', 'facebook/displayName': authData.displayName || ''}); // update it w/ any changes since last login
+				var profile = {uid: authData.uid, provider: 'facebook'};
+				if (facebook && facebook.uid) profile['facebook/id'] = facebook.uid;
+				var displayName = authData.displayName || (facebook && facebook.displayName);
+				if (displayName) profile['facebook/displayName'] = displayName;
+				$rootScope.$me.$ref().update(profile); // Keep preserved fields when an imported account has no top-level name.
 				refreshAuthState();
 			}else{
 				// page loaded or refreshed while not logged in, or logging out
