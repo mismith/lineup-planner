@@ -13,3 +13,9 @@
 
 - Owner Facebook login, saved group membership and reversible voting passed; the original `lineup-planner` project is retired.
 - Earlier pre-retirement gates above have been completed. Deploy only the consolidated site in `firebase-mismith`. Public Facebook App Review remains deferred; owner/admin use is verified.
+
+## Security maintenance (December 2026)
+
+- Canonical shared rules and tests: [mismith/archive](https://github.com/mismith/archive/blob/main/DATABASE_SECURITY.md). Public previews remain available; account secrets and emails are private.
+- Use the app tenant and public profile projections; never expose private user records or accept client-written global administrator flags.
+- Keep the repository archived after authorized maintenance.

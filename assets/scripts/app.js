@@ -62,6 +62,7 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 				if (facebook && facebook.uid) profile['facebook/id'] = facebook.uid;
 				var displayName = authData.displayName || (facebook && facebook.displayName);
 				if (displayName) profile['facebook/displayName'] = displayName;
+				$firebaseHelper.ref('profiles', authData.uid).update(profile);
 				$rootScope.$me.$ref().update(profile); // Keep preserved fields when an imported account has no top-level name.
 				refreshAuthState();
 			}else{
@@ -97,7 +98,7 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 				
 				if($state.params.group){ // group is explicitly specified
 					$rootScope.group = $firebaseHelper.object('groups/' + $state.params.event + '/' + $state.params.group);
-					$rootScope.users = $firebaseHelper.join('groups/' + $state.params.event + '/' + $state.params.group + '/users', 'users');
+					$rootScope.users = $firebaseHelper.join('groups/' + $state.params.event + '/' + $state.params.group + '/users', 'profiles');
 				}else{ // no group explicitly specified
 					$rootScope.group = $rootScope.users = undefined;
 					
@@ -279,10 +280,10 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 										// fetch some basic user info for user-friendly identification purposes
 										$http.get('https://graph.facebook.com/' + fbid).then(function(response){
 											if(response && response.data){
-												var $user = $firebaseHelper.ref('users', uid);
-												$user.child('uid').set(uid);
-												$user.child('facebook').update(response.data);
-												$user.child('facebook/displayName').set(response.data.name); // @HACK
+												var $user = $firebaseHelper.ref('profiles', uid);
+												$user.once('value').then(function(snapshot){
+                                                    if (!snapshot.exists()) return $user.set({uid: uid, provider: 'facebook', facebook: {id: fbid, displayName: response.data.name}});
+                                                }).catch(console.error);
 											}
 										});
 										
@@ -295,7 +296,7 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 							};
 							if( ! $group){
 								// create a new group
-								$firebaseHelper.array('groups', $state.params.event).$add().then(function(groupRef){
+								$firebaseHelper.array('groups', $state.params.event).$add({users: (function(){ var members = {}; members[$scope.$me.uid] = $scope.$me.uid; return members; })()}).then(function(groupRef){
 									var group_id = groupRef.key;
 									$group = $firebaseHelper.object('groups', $state.params.event, group_id);
 									
@@ -331,7 +332,7 @@ angular.module('lineup-planner', ['ui.router', 'ui.bootstrap', 'firebaseHelper']
 			if(votes && group && group.users){
 				angular.forEach(votes, function(vote, user_id){
 					if( !! group.users[user_id]){
-						vote.$user = $firebaseHelper.object('users', user_id);
+						vote.$user = $firebaseHelper.object('profiles', user_id);
 						filtered.push(vote);
 					}
 				});
