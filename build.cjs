@@ -8,3 +8,5 @@ for(const asset of ['vendor/angularfire-helper.js','assets/scripts/app.js']){
  index=index.replace('src="'+asset+'"','src="'+asset+'?v='+hash+'"');
 }
 fs.writeFileSync('public/index.html',index);
+
+fs.copyFileSync('robots.txt','public/robots.txt');
